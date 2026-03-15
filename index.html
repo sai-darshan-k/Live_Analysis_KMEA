@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Marriage Incentive Scheme — Impact Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
+<style>
+:root{
+  --ink:#0d1117;--ink2:#1a2332;--ink3:#2d3f55;
+  --steel:#4a5568;--muted:#718096;--ghost:#a0aec0;
+  --line:#e2e8f0;--line2:#edf2f7;--bg:#f7f9fc;--bg2:#eef1f6;
+  --canvas:#ffffff;
+  --sapphire:#1a56db;--sapp-light:#ebf5ff;--sapp-mid:#c3dafe;
+  --emerald:#0c7a4a;--em-light:#e6f9f0;--em-mid:#a7f3d0;
+  --amber:#c05621;--am-light:#fff8f1;--am-mid:#fbd38d;
+  --ruby:#c53030;--ru-light:#fff5f5;--ru-mid:#fed7d7;
+  --violet:#553c9a;--vi-light:#faf5ff;--vi-mid:#e9d8fd;
+  --teal:#2b7a8f;--te-light:#e6fffa;--te-mid:#b2f5ea;
+  --slate:#374151;
+  --r:8px;--rl:12px;--rxl:16px;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:0 4px 12px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.04);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+
+/* ── TOP BAR ── */
+.topbar{
+  background:var(--canvas);border-bottom:1px solid var(--line);
+  height:54px;padding:0 28px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:200;
+  box-shadow:0 1px 0 var(--line), 0 2px 8px rgba(0,0,0,.04);
+}
+.topbar-left{display:flex;align-items:center;gap:12px;}
+.brand{
+  width:32px;height:32px;background:linear-gradient(135deg,var(--sapphire),#3b82f6);
+  border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.brand svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;}
+.brand-text{display:flex;flex-direction:column;}
+.brand-title{font-family:'Sora',sans-serif;font-size:13px;font-weight:700;color:var(--ink);line-height:1.2;}
+.brand-sub{font-size:10px;color:var(--muted);font-weight:400;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.pulse-badge{
+  display:flex;align-items:center;gap:5px;
+  background:var(--em-light);border:1px solid var(--em-mid);
+  border-radius:100px;padding:3px 10px;
+  font-size:10px;font-weight:600;color:var(--emerald);letter-spacing:.3px;
+}
+.pulse{width:6px;height:6px;background:var(--emerald);border-radius:50%;animation:pulse 2s ease infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+.upd-time{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.btn-refresh{
+  display:flex;align-items:center;gap:5px;
+  background:var(--canvas);border:1px solid var(--line2);border-radius:var(--r);
+  padding:5px 12px;font-size:11px;font-weight:500;color:var(--steel);
+  cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;
+}
+.btn-refresh:hover{border-color:var(--sapphire);color:var(--sapphire);background:var(--sapp-light);}
+.btn-refresh svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;}
+
+/* ── TABS ── */
+.tabs{
+  background:var(--canvas);border-bottom:1px solid var(--line);
+  padding:0 28px;display:flex;overflow-x:auto;scrollbar-width:none;gap:2px;
+}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{
+  display:flex;align-items:center;gap:5px;padding:12px 14px;
+  font-size:11px;font-weight:500;color:var(--muted);
+  border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;
+  transition:all .15s;background:none;border-top:none;border-left:none;border-right:none;
+}
+.tab svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.8;}
+.tab:hover{color:var(--ink2);}
+.tab.active{color:var(--sapphire);border-bottom-color:var(--sapphire);font-weight:600;}
+
+/* ── LAYOUT ── */
+.main{padding:20px 28px;max-width:1800px;margin:0 auto;}
+.sec{display:none;animation:fadeIn .2s ease;}
+.sec.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── PAGE HEADER ── */
+.ph{margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line);}
+.ph-chip{
+  display:inline-flex;align-items:center;gap:4px;
+  background:var(--vi-light);border:1px solid var(--vi-mid);border-radius:4px;
+  padding:2px 8px;font-size:9px;font-weight:700;color:var(--violet);
+  letter-spacing:.8px;text-transform:uppercase;margin-bottom:7px;
+}
+.ph h2{font-family:'Sora',sans-serif;font-size:18px;font-weight:700;color:var(--ink);margin-bottom:3px;}
+.ph p{font-size:11px;color:var(--muted);max-width:760px;line-height:1.6;}
+
+/* ── SECTION DIVIDER ── */
+.sdiv{
+  margin:16px 0 10px;display:flex;align-items:center;gap:8px;
+  font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ghost);
+}
+.sdiv::after{content:'';flex:1;height:1px;background:var(--line);}
+
+/* ── GRIDS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px;}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px;}
+.g6{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px;}
+@media(max-width:1440px){.g6{grid-template-columns:repeat(3,1fr)}.g5{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.g2,.g3,.g4,.g5,.g6{grid-template-columns:1fr}.main,.topbar,.tabs{padding-left:14px;padding-right:14px}}
+
+/* ── CARD ── */
+.card{
+  background:var(--canvas);border:1px solid var(--line);border-radius:var(--rl);
+  padding:18px;box-shadow:var(--shadow);
+}
+.card:hover{box-shadow:var(--shadow-md);border-color:var(--line2);}
+.card-title{
+  font-size:11px;font-weight:600;letter-spacing:.3px;color:var(--steel);
+  margin-bottom:14px;display:flex;align-items:center;gap:6px;
+}
+.card-title svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0;opacity:.7;}
+
+/* ── KPI CARD ── */
+.kpi{
+  background:var(--canvas);border:1px solid var(--line);border-radius:var(--rl);
+  padding:16px 18px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:2px;
+}
+.kpi-icon{
+  width:30px;height:30px;border-radius:var(--r);
+  display:flex;align-items:center;justify-content:center;margin-bottom:8px;flex-shrink:0;
+}
+.kpi-icon svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;}
+.kpi-value{
+  font-family:'Sora',sans-serif;font-size:26px;font-weight:700;
+  line-height:1;letter-spacing:-.5px;margin-bottom:3px;
+}
+.kpi-label{font-size:11px;color:var(--muted);font-weight:400;line-height:1.3;}
+.kpi-note{font-size:9px;font-weight:600;margin-top:4px;letter-spacing:.2px;}
+/* KPI themes */
+.kpi-blue .kpi-icon{background:var(--sapp-light);color:var(--sapphire);}
+.kpi-blue .kpi-value{color:var(--sapphire);}
+.kpi-green .kpi-icon{background:var(--em-light);color:var(--emerald);}
+.kpi-green .kpi-value{color:var(--emerald);}
+.kpi-amber .kpi-icon{background:var(--am-light);color:var(--amber);}
+.kpi-amber .kpi-value{color:var(--amber);}
+.kpi-red .kpi-icon{background:var(--ru-light);color:var(--ruby);}
+.kpi-red .kpi-value{color:var(--ruby);}
+.kpi-violet .kpi-icon{background:var(--vi-light);color:var(--violet);}
+.kpi-violet .kpi-value{color:var(--violet);}
+.kpi-teal .kpi-icon{background:var(--te-light);color:var(--teal);}
+.kpi-teal .kpi-value{color:var(--teal);}
+
+/* ── CHART CONTAINERS ── */
+.chart-wrap{position:relative;width:100%;}
+.h160{height:160px}.h190{height:190px}.h220{height:220px}
+.h260{height:260px}.h300{height:300px}.h340{height:340px}.h380{height:380px}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:11px;}
+th{
+  padding:8px 12px;text-align:left;
+  font-size:9px;letter-spacing:.8px;text-transform:uppercase;
+  color:var(--ghost);font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap;
+}
+td{padding:9px 12px;border-bottom:1px solid var(--line2);color:var(--ink3);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--bg);}
+.tag{
+  display:inline-flex;align-items:center;padding:2px 8px;
+  border-radius:100px;font-size:9px;font-weight:700;white-space:nowrap;
+}
+.tag-blue{background:var(--sapp-mid);color:var(--sapphire);}
+.tag-green{background:var(--em-mid);color:var(--emerald);}
+.tag-amber{background:var(--am-mid);color:var(--amber);}
+.tag-red{background:var(--ru-mid);color:var(--ruby);}
+.tag-violet{background:var(--vi-mid);color:var(--violet);}
+.tag-teal{background:var(--te-mid);color:var(--teal);}
+.tag-slate{background:var(--line);color:var(--steel);}
+
+/* ── INSIGHT BOX ── */
+.insight{
+  display:flex;gap:8px;align-items:flex-start;
+  background:var(--sapp-light);border:1px solid var(--sapp-mid);
+  border-radius:var(--r);padding:9px 12px;margin-top:10px;
+  font-size:10px;color:var(--ink3);line-height:1.6;
+}
+.insight svg{width:12px;height:12px;stroke:var(--sapphire);fill:none;stroke-width:2;flex-shrink:0;margin-top:2px;}
+.insight.warn{background:var(--am-light);border-color:var(--am-mid);}
+.insight.warn svg{stroke:var(--amber);}
+.insight.alert{background:var(--ru-light);border-color:var(--ru-mid);}
+.insight.alert svg{stroke:var(--ruby);}
+.insight.good{background:var(--em-light);border-color:var(--em-mid);}
+.insight.good svg{stroke:var(--emerald);}
+
+/* ── LOGFRAME ── */
+.logframe{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:10px;}
+.lf-box{border-radius:var(--r);padding:14px;border:1px solid;}
+.lf-label{font-size:9px;letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:9px;}
+.lf-box ul{list-style:none;display:flex;flex-direction:column;gap:5px;}
+.lf-box li{font-size:10px;color:var(--ink3);line-height:1.5;padding-left:12px;position:relative;}
+.lf-box li::before{content:'→';position:absolute;left:0;color:var(--ghost);font-size:9px;}
+.lf-input{background:var(--am-light);border-color:var(--am-mid);} .lf-input .lf-label{color:var(--amber);}
+.lf-output{background:var(--sapp-light);border-color:var(--sapp-mid);} .lf-output .lf-label{color:var(--sapphire);}
+.lf-outcome{background:var(--em-light);border-color:var(--em-mid);} .lf-outcome .lf-label{color:var(--emerald);}
+.lf-impact{background:var(--vi-light);border-color:var(--vi-mid);} .lf-impact .lf-label{color:var(--violet);}
+@media(max-width:900px){.logframe{grid-template-columns:1fr 1fr}}
+
+/* ── STRENGTH / GAP ITEMS ── */
+.finding-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:0;}
+.finding-box{border-radius:var(--rl);padding:16px;}
+.finding-box.positive{background:var(--em-light);border:1px solid var(--em-mid);}
+.finding-box.negative{background:var(--ru-light);border:1px solid var(--ru-mid);}
+.finding-title{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:10px;}
+.finding-box.positive .finding-title{color:var(--emerald);}
+.finding-box.negative .finding-title{color:var(--ruby);}
+.finding-item{display:flex;align-items:flex-start;gap:7px;margin-bottom:6px;font-size:11px;color:var(--ink3);line-height:1.4;}
+.finding-dot{
+  width:18px;height:18px;border-radius:4px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10px;margin-top:1px;
+}
+.positive .finding-dot{background:var(--em-mid);color:var(--emerald);}
+.negative .finding-dot{background:var(--ru-mid);color:var(--ruby);}
+
+/* ── DEBUG ── */
+.debug-terminal{
+  background:#0d1117;border-radius:var(--rl);padding:14px 18px;
+  font-family:'JetBrains Mono',monospace;font-size:10px;color:#8b949e;
+  max-height:400px;overflow-y:auto;margin-bottom:14px;
+  border:1px solid #21262d;
+}
+.debug-terminal .dh{color:#58a6ff;font-weight:600;margin-bottom:7px;font-size:11px;}
+.dbrow{padding:1px 0;border-bottom:1px solid #161b22;margin-bottom:1px;}
+.ok{color:#3fb950;}.warn{color:#d29922;}.err{color:#f85149;}
+
+/* ── LOADER ── */
+#loader{
+  position:fixed;inset:0;z-index:9999;background:var(--canvas);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  transition:opacity .3s;
+}
+#loader.hidden{opacity:0;pointer-events:none;}
+.spinner{
+  width:36px;height:36px;border:3px solid var(--line);
+  border-top-color:var(--sapphire);border-radius:50%;
+  animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loader-msg{font-size:12px;color:var(--muted);}
+.error-panel{
+  background:var(--ru-light);border:1px solid var(--ru-mid);
+  border-radius:var(--rl);padding:20px 24px;max-width:540px;
+  font-size:12px;color:var(--ruby);line-height:1.7;
+}
+.error-panel code{
+  display:block;background:white;border:1px solid var(--ru-mid);
+  border-radius:6px;padding:8px 10px;font-family:'JetBrains Mono',monospace;
+  font-size:10px;color:var(--ink);word-break:break-all;margin:6px 0;
+}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="spinner"></div>
+  <p id="loader-msg">Connecting to Google Sheets...</p>
+</div>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="topbar-left">
+    <div class="brand">
+      <svg viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+    </div>
+    <div class="brand-text">
+      <span class="brand-title">Marriage Incentive Scheme</span>
+      <span class="brand-sub">Comprehensive Impact Analysis — Karnataka SC/ST Welfare</span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="pulse-badge"><div class="pulse"></div>Live Data</div>
+    <span class="upd-time" id="upd-time">—</span>
+    <button class="btn-refresh" onclick="loadData()">
+      <svg viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+      Refresh
+    </button>
+  </div>
+</header>
+
+<!-- TABS -->
+<nav class="tabs">
+  <button class="tab active" onclick="showTab('overview',this)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Overview</button>
+  <button class="tab" onclick="showTab('regional',this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>Regional</button>
+  <button class="tab" onclick="showTab('demographic',this)"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>Demographic</button>
+  <button class="tab" onclick="showTab('economic',this)"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Economic</button>
+  <button class="tab" onclick="showTab('social',this)"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Social Impact</button>
+  <button class="tab" onclick="showTab('legal',this)"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Legal &amp; Safety</button>
+  <button class="tab" onclick="showTab('process',this)"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Process</button>
+  <button class="tab" onclick="showTab('outcomes',this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Outcomes</button>
+  <button class="tab" onclick="showTab('devadasi',this)"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>Devadasi</button>
+  <button class="tab" onclick="showTab('widow',this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0112 0v2"/></svg>Widow</button>
+  <button class="tab" onclick="showTab('surveyor',this)"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Field Observations</button>
+  <button class="tab" onclick="showTab('debug',this)"><svg viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>Data Audit</button>
+</nav>
+
+<div class="main">
+
+<!-- ══════════ OVERVIEW ══════════ -->
+<div id="overview" class="sec active">
+  <div class="ph">
+    <div class="ph-chip">All Objectives</div>
+    <h2>Executive Summary</h2>
+    <p>Key performance indicators across 2,100 beneficiary responses covering Karnataka's SC/ST Marriage Incentive Scheme — socio-economic, social, process and outcome dimensions.</p>
+  </div>
+  <div class="g6" id="kpi-row-1">
+    <div class="kpi kpi-blue"><div class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="kpi-value" id="k-total">—</div><div class="kpi-label">Beneficiaries Surveyed</div></div>
+    <div class="kpi kpi-green"><div class="kpi-icon"><svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div><div class="kpi-value" id="k-imp">—</div><div class="kpi-label">Living Standard Improved</div><div class="kpi-note" style="color:var(--emerald)">Post-scheme benefit</div></div>
+    <div class="kpi kpi-blue"><div class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/></svg></div><div class="kpi-value" id="k-rec">—</div><div class="kpi-label">Recommend Scheme</div></div>
+    <div class="kpi kpi-green"><div class="kpi-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="kpi-value" id="k-con">—</div><div class="kpi-label">Support Continuation</div></div>
+    <div class="kpi kpi-amber"><div class="kpi-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div><div class="kpi-value" id="k-inc">—</div><div class="kpi-label">Want Higher Incentive</div><div class="kpi-note" style="color:var(--amber)">Critical demand signal</div></div>
+    <div class="kpi kpi-teal"><div class="kpi-icon"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div><div class="kpi-value" id="k-ful">—</div><div class="kpi-label">Received Full Incentive</div></div>
+  </div>
+  <div class="g4">
+    <div class="kpi kpi-red"><div class="kpi-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="kpi-value" id="k-6m">—</div><div class="kpi-label">Waited more than 6 months</div><div class="kpi-note" style="color:var(--ruby)">Disbursement gap</div></div>
+    <div class="kpi kpi-red"><div class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg></div><div class="kpi-value" id="k-dif">—</div><div class="kpi-label">Found process difficult</div></div>
+    <div class="kpi kpi-violet"><div class="kpi-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/></svg></div><div class="kpi-value" id="k-dis">—</div><div class="kpi-label">Districts covered</div></div>
+    <div class="kpi kpi-teal"><div class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="kpi-value" id="k-safe">—</div><div class="kpi-label">Feel safer post-scheme</div></div>
+  </div>
+  <div class="g3">
+    <div class="card">
+      <div class="card-title"><svg viewBox="0 0 24 24"><path d="M11 20A7 7 0 019.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/></svg>Scheme Type Distribution</div>
+      <div class="chart-wrap h220"><canvas id="c-scheme-type"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><svg viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>Scheme Success — Both Dimensions</div>
+      <div class="chart-wrap h220"><canvas id="c-success-both"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Incentive Disbursement Status</div>
+      <div class="chart-wrap h220"><canvas id="c-disbursement"></canvas></div>
+      <div class="insight warn"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>40.5% first-instalment only — full disbursement gap requires urgent action.</div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Year of Application</div>
+      <div class="chart-wrap h180"><canvas id="c-app-year"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/></svg>Objectives Alignment</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Evaluation Objective</th><th>Live Indicator</th><th>Status</th></tr></thead><tbody id="obj-table"></tbody></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ REGIONAL ══════════ -->
+<div id="regional" class="sec">
+  <div class="ph"><div class="ph-chip">Objective 2 &amp; 3</div><h2>Regional Distribution &amp; Coverage</h2><p>District-wise beneficiary spread, taluk-level coverage, PVTG access, and geographic distribution across Karnataka.</p></div>
+  <div class="g2">
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/></svg>Top 15 Districts — Beneficiary Count</div><div class="chart-wrap h340"><canvas id="c-districts"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Top 15 Taluks — Beneficiary Count</div><div class="chart-wrap h340"><canvas id="c-taluks"></canvas></div></div>
+  </div>
+  <div class="g3">
+    <div class="card">
+      <div class="card-title"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg>PVTG / Tribal Sub-group Access</div>
+      <div class="chart-wrap h220"><canvas id="c-pvtg"></canvas></div>
+      <div class="insight warn"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>Field only 30% filled — most ST respondents did not specify tribal sub-type.</div>
+    </div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/></svg>Scheme Type Breakdown</div><div class="chart-wrap h220"><canvas id="c-scheme-reg"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Surveyor Coverage by District</div><div class="chart-wrap h220"><canvas id="c-svy-dist"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ══════════ DEMOGRAPHIC ══════════ -->
+<div id="demographic" class="sec">
+  <div class="ph"><div class="ph-chip">Beneficiary Profile</div><h2>Demographic Profile</h2><p>Age distribution, education, caste, employment status, occupation, and household characteristics.</p></div>
+  <div class="g4">
+    <div class="kpi kpi-blue"><div class="kpi-icon"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div><div class="kpi-value" id="d-jb">—</div><div class="kpi-label">Joint bank account holders</div></div>
+    <div class="kpi kpi-green"><div class="kpi-icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/></svg></div><div class="kpi-value" id="d-heb">—</div><div class="kpi-label">Husband employed before scheme</div></div>
+    <div class="kpi kpi-amber"><div class="kpi-icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/></svg></div><div class="kpi-value" id="d-web">—</div><div class="kpi-label">Wife employed before scheme</div></div>
+    <div class="kpi kpi-teal"><div class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div><div class="kpi-value" id="d-own">—</div><div class="kpi-label">Own residence</div></div>
+  </div>
+  <div class="g3">
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/></svg>Husband Age at Interview</div><div class="chart-wrap h200"><canvas id="c-h-age"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/></svg>Wife Age at Interview</div><div class="chart-wrap h200"><canvas id="c-w-age"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Residence Type</div><div class="chart-wrap h200"><canvas id="c-residence"></canvas></div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/></svg>Education — Husband vs Wife</div><div class="chart-wrap h260"><canvas id="c-education"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Caste Category</div><div class="chart-wrap h260"><canvas id="c-caste"></canvas></div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/></svg>Husband — Occupation After Scheme</div><div class="chart-wrap h260"><canvas id="c-h-occ"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/></svg>Wife — Occupation After Scheme</div><div class="chart-wrap h260"><canvas id="c-w-occ"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ══════════ ECONOMIC ══════════ -->
+<div id="economic" class="sec">
+  <div class="ph"><div class="ph-chip">Objective 1 &amp; 7</div><h2>Economic Impact &amp; Livelihood</h2><p>Income mobility, fund utilization, living standard changes, amount actually received, and skill development uptake.</p></div>
+  <div class="g5">
+    <div class="kpi kpi-red"><div class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><div class="kpi-value" id="e-b50">—</div><div class="kpi-label">Below ₹50K income (before)</div></div>
+    <div class="kpi kpi-green"><div class="kpi-icon"><svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div><div class="kpi-value" id="e-imp">—</div><div class="kpi-label">Living standard improved</div></div>
+    <div class="kpi kpi-blue"><div class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div><div class="kpi-value" id="e-hou">—</div><div class="kpi-label">Used funds for housing</div></div>
+    <div class="kpi kpi-amber"><div class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/></svg></div><div class="kpi-value" id="e-sk">—</div><div class="kpi-label">Attended skill training</div></div>
+    <div class="kpi kpi-teal"><div class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><div class="kpi-value" id="e-aw">—</div><div class="kpi-label">Aware of eligible amount</div></div>
+  </div>
+  <div class="g3">
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Annual Income — Before Scheme</div><div class="chart-wrap h200"><canvas id="c-inc-before"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Annual Income — After Scheme</div><div class="chart-wrap h200"><canvas id="c-inc-after"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>Standard of Living Change</div><div class="chart-wrap h200"><canvas id="c-std-living"></canvas></div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/></svg>Income Bracket — Before vs After (Shift Analysis)</div>
+      <div class="chart-wrap h280"><canvas id="c-inc-compare"></canvas></div>
+      <div class="insight good"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Clear upward bracket movement post-scheme — confirms measurable income mobility among beneficiaries.</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg>Fund Utilization</div>
+      <div class="chart-wrap h280"><canvas id="c-fund-use"></canvas></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/></svg>Amount Actually Received</div><div class="chart-wrap h200"><canvas id="c-amount"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Scheme Contributed to Living Standard (Likert)</div><div class="chart-wrap h200"><canvas id="c-liv-scale"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ══════════ SOCIAL ══════════ -->
+<div id="social" class="sec">
+  <div class="ph"><div class="ph-chip">Objective 6 &amp; 8</div><h2>Social Impact &amp; Community Integration</h2><p>Family reactions, community acceptance, challenges, support networks, social dignity, and attitude change indicators.</p></div>
+  <div class="g5">
+    <div class="kpi kpi-green"><div class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div><div class="kpi-value" id="s-fam">—</div><div class="kpi-label">Family supportive</div></div>
+    <div class="kpi kpi-blue"><div class="kpi-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg></div><div class="kpi-value" id="s-com">—</div><div class="kpi-label">Community supportive</div></div>
+    <div class="kpi kpi-green"><div class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="kpi-value" id="s-saf">—</div><div class="kpi-label">Feel safer post-scheme</div></div>
+    <div class="kpi kpi-blue"><div class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/></svg></div><div class="kpi-value" id="s-acc">—</div><div class="kpi-label">Feel more accepted</div></div>
+    <div class="kpi kpi-amber"><div class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg></div><div class="kpi-value" id="s-cha">—</div><div class="kpi-label">Faced post-marriage challenges</div></div>
+  </div>
+  <div class="g3">
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Family Opposition to Marriage</div><div class="chart-wrap h200"><canvas id="c-fam-opp"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>Extended Family Reaction</div><div class="chart-wrap h200"><canvas id="c-fam-react"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/></svg>Community Reaction</div><div class="chart-wrap h200"><canvas id="c-com-react"></canvas></div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>Types of Challenges Faced</div><div class="chart-wrap h260"><canvas id="c-chal-types"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/></svg>Support Network During / After Marriage</div><div class="chart-wrap h260"><canvas id="c-support"></canvas></div></div>
+  </div>
+  <div class="g3">
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Positive Social Difference (Likert 1=Strongly Agree)</div><div class="chart-wrap h200"><canvas id="c-soc-scale"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Basic Needs Access Improved (Likert)</div><div class="chart-wrap h200"><canvas id="c-basic-needs"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Public Attitude Change (Likert)</div><div class="chart-wrap h200"><canvas id="c-attitude"></canvas></div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>Influenced Others Toward Similar Marriages</div><div class="chart-wrap h180"><canvas id="c-influenced"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>Backlash After Receiving Benefit</div><div class="chart-wrap h180"><canvas id="c-backlash"></canvas></div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Comfortable With In-laws Post-scheme</div><div class="chart-wrap h180"><canvas id="c-inlaws"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Scheme Contributed to Sense of Security</div><div class="chart-wrap h180"><canvas id="c-security"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/></svg>Social Integration — Summary Table</div>
+    <div class="tbl-wrap"><table><thead><tr><th>Indicator</th><th>Positive Count</th><th>Total</th><th>Rate</th><th>Signal</th></tr></thead><tbody id="soc-table"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ══════════ LEGAL ══════════ -->
+<div id="legal" class="sec">
+  <div class="ph"><div class="ph-chip">Safety &amp; Legal</div><h2>Legal Incidents, Safety &amp; Discrimination</h2><p>Domestic violence, police complaints, harassment sources, discrimination types, relocation patterns, and safety perceptions.</p></div>
+  <div class="g4">
+    <div class="kpi kpi-red"><div class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="kpi-value" id="l-dv">—</div><div class="kpi-label">Domestic violence reported</div><div class="kpi-note" style="color:var(--ruby)">Under-reporting likely</div></div>
+    <div class="kpi kpi-red"><div class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div><div class="kpi-value" id="l-pc">—</div><div class="kpi-label">Police complaints filed</div></div>
+    <div class="kpi kpi-amber"><div class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div><div class="kpi-value" id="l-rel">—</div><div class="kpi-label">Relocated after marriage</div></div>
+    <div class="kpi kpi-amber"><div class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg></div><div class="kpi-value" id="l-bk">—</div><div class="kpi-label">Faced backlash</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Domestic Violence After Scheme</div>
+      <div class="chart-wrap h220"><canvas id="c-dv"></canvas></div>
+      <div class="insight alert"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>22% reported Yes. 14.5% chose "Prefer not to say" — actual incidence likely higher. Mandatory follow-up safety checks recommended.</div>
+    </div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Police Complaint Filed</div><div class="chart-wrap h220"><canvas id="c-police"></canvas></div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/></svg>Who Filed the Complaint</div><div class="chart-wrap h220"><canvas id="c-police-who"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>Main Reason for Police Complaint</div><div class="chart-wrap h220"><canvas id="c-police-reason"></canvas></div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/></svg>Who Caused Caste-Based Harassment</div><div class="chart-wrap h220"><canvas id="c-harassment"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>Types of Discrimination Experienced</div><div class="chart-wrap h220"><canvas id="c-discrimination"></canvas></div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>Relocated After Marriage</div><div class="chart-wrap h180"><canvas id="c-relocated"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>Main Reason for Relocating</div><div class="chart-wrap h180"><canvas id="c-reloc-reason"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ══════════ PROCESS ══════════ -->
+<div id="process" class="sec">
+  <div class="ph"><div class="ph-chip">Objective 4 &amp; 5</div><h2>Process Efficiency &amp; Delivery</h2><p>Application ease, official support, disbursement timelines, online help, awareness channels. Includes follow-up section for pending applicants.</p></div>
+  <div class="g5">
+    <div class="kpi kpi-red"><div class="kpi-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="kpi-value" id="p-6m">—</div><div class="kpi-label">Waited more than 6 months</div></div>
+    <div class="kpi kpi-green"><div class="kpi-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="kpi-value" id="p-ful">—</div><div class="kpi-label">Received full incentive</div></div>
+    <div class="kpi kpi-amber"><div class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg></div><div class="kpi-value" id="p-dif">—</div><div class="kpi-label">Found application difficult</div></div>
+    <div class="kpi kpi-blue"><div class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div class="kpi-value" id="p-hel">—</div><div class="kpi-label">Received help online</div></div>
+    <div class="kpi kpi-violet"><div class="kpi-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></div><div class="kpi-value" id="p-aw">—</div><div class="kpi-label">Aware of eligible amount</div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>Ease of Application Process</div><div class="chart-wrap h220"><canvas id="c-ease"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Official Support Level</div><div class="chart-wrap h220"><canvas id="c-official"></canvas></div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Time to Receive Benefit</div>
+      <div class="chart-wrap h220"><canvas id="c-time"></canvas></div>
+      <div class="insight alert"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>50.3% waited more than 6 months. Disbursement timelines need urgent systemic improvement.</div>
+    </div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07"/></svg>How Beneficiaries First Heard of Scheme</div><div class="chart-wrap h220"><canvas id="c-awareness"></canvas></div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/></svg>Online Application Help Received</div><div class="chart-wrap h200"><canvas id="c-online-help"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Ease of Receiving Benefit</div><div class="chart-wrap h200"><canvas id="c-ease-receive"></canvas></div></div>
+  </div>
+  <div class="sdiv">Follow-up Section — Pending Applicants (n ≈ 248)</div>
+  <div class="g3">
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>Application Status</div><div class="chart-wrap h190"><canvas id="c-app-status"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>How Long Pending</div><div class="chart-wrap h190"><canvas id="c-pending"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Dept. Information Quality Rating</div><div class="chart-wrap h190"><canvas id="c-info-quality"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ══════════ OUTCOMES ══════════ -->
+<div id="outcomes" class="sec">
+  <div class="ph"><div class="ph-chip">Objective 9, 10 &amp; 11</div><h2>Outcomes, Recommendations &amp; Future Outlook</h2><p>Log-frame impact model, success ratings, experienced benefits, improvement areas, and future scheme direction.</p></div>
+  <div class="g2">
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/></svg>Success: Reducing Caste Discrimination</div><div class="chart-wrap h220"><canvas id="c-succ-disc"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Success: Providing Security</div><div class="chart-wrap h220"><canvas id="c-succ-sec"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4"/></svg>Log-Frame Impact Model</div>
+    <div class="logframe">
+      <div class="lf-box lf-input"><div class="lf-label">Input</div><ul><li>Financial incentive disbursed</li><li>Application support process</li><li>Government infrastructure</li><li>Awareness campaigns</li></ul></div>
+      <div class="lf-box lf-output"><div class="lf-label">Output</div><ul id="lf-output-list"><li>Beneficiaries surveyed: —</li><li>Districts reached: —</li><li>Full incentive: —%</li><li>First instalment: —%</li></ul></div>
+      <div class="lf-box lf-outcome"><div class="lf-label">Outcome</div><ul><li>Improved living standards</li><li>Upward income mobility</li><li>Housing &amp; asset building</li><li>Family acceptance gained</li></ul></div>
+      <div class="lf-box lf-impact"><div class="lf-label">Impact</div><ul><li>Caste discrimination reduced</li><li>Inter-caste harmony promoted</li><li>SC/ST social dignity elevated</li><li>Community attitude shift</li></ul></div>
+    </div>
+  </div>
+  <div class="g2" style="margin-top:14px">
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Benefits Experienced by Beneficiaries</div><div class="chart-wrap h280"><canvas id="c-benefits"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>Areas Needing Improvement (Beneficiary View)</div><div class="chart-wrap h280"><canvas id="c-need-improve"></canvas></div></div>
+  </div>
+  <div class="g3">
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999"/></svg>Future Acceptance (Next 10 Years)</div><div class="chart-wrap h200"><canvas id="c-future-acc"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/></svg>Would Advocate Inter-Caste Marriage</div><div class="chart-wrap h200"><canvas id="c-advocate"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/></svg>Would Encourage Children Inter-Caste</div><div class="chart-wrap h200"><canvas id="c-children"></canvas></div></div>
+  </div>
+  <div class="card" style="margin-bottom:14px"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/></svg>Future Government Support Needed</div><div class="chart-wrap h220"><canvas id="c-future-sup"></canvas></div></div>
+  <div class="finding-grid">
+    <div class="finding-box positive"><div class="finding-title">Scheme Strengths to Preserve</div><div id="strengths"></div></div>
+    <div class="finding-box negative"><div class="finding-title">Critical Gaps Requiring Action</div><div id="gaps"></div></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="card-title"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/></svg>Priority Recommendations</div>
+    <div class="tbl-wrap"><table><thead><tr><th>Issue</th><th>Evidence from Data</th><th>Recommendation</th><th>Priority</th></tr></thead><tbody id="rec-table"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ══════════ DEVADASI ══════════ -->
+<div id="devadasi" class="sec">
+  <div class="ph"><div class="ph-chip">Devadasi Sub-scheme</div><h2>Ex-Devadasi Children's Marriage</h2><p>Sub-analysis for beneficiaries under the Devadasi children's marriage scheme (n ≈ 317, ~15% of sample).</p></div>
+  <div class="insight warn" style="margin-bottom:14px"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>These fields are only filled for Devadasi scheme applicants. All percentages are relative to the sub-group (n ≈ 315).</div>
+  <div class="g3">
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/></svg>Age of Child at Time of Marriage</div><div class="chart-wrap h220"><canvas id="c-dev-age"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/></svg>Benefit Improved Devadasi Family Dignity</div><div class="chart-wrap h220"><canvas id="c-dev-dignity"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>Treated Differently vs Other Marriages</div><div class="chart-wrap h220"><canvas id="c-dev-diff"></canvas></div></div>
+  </div>
+  <div class="g3">
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/></svg>Background Disclosed During Process</div><div class="chart-wrap h200"><canvas id="c-dev-disc"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/></svg>Partner's Family Acceptance</div><div class="chart-wrap h200"><canvas id="c-dev-fam-acc"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>Faced Stigma as Devadasi Child Post-marriage</div><div class="chart-wrap h200"><canvas id="c-dev-stigma"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ══════════ WIDOW ══════════ -->
+<div id="widow" class="sec">
+  <div class="ph"><div class="ph-chip">Widow Remarriage Sub-scheme</div><h2>Widow Remarriage Sub-analysis</h2><p>Specific outcomes for widow remarriage beneficiaries (n ≈ 205, ~10% of sample).</p></div>
+  <div class="insight warn" style="margin-bottom:14px"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>These fields are only filled for widow remarriage applicants. All percentages are relative to the sub-group (n ≈ 200).</div>
+  <div class="g3">
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/></svg>Age at Time of Remarriage</div><div class="chart-wrap h200"><canvas id="c-wid-age"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Status of Present Husband</div><div class="chart-wrap h200"><canvas id="c-wid-hus-status"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/></svg>Family Acceptability Level</div><div class="chart-wrap h200"><canvas id="c-wid-fam-acc"></canvas></div></div>
+  </div>
+  <div class="g3">
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>Faced Stigma After Remarriage</div><div class="chart-wrap h200"><canvas id="c-wid-stigma"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Owned Property Before Remarriage</div><div class="chart-wrap h200"><canvas id="c-wid-prop-b"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Property Registered After Remarriage</div><div class="chart-wrap h200"><canvas id="c-wid-prop-a"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ══════════ SURVEYOR ══════════ -->
+<div id="surveyor" class="sec">
+  <div class="ph"><div class="ph-chip">Field Observations</div><h2>Surveyor Observations &amp; Field Notes</h2><p>Ground-level conditions recorded by field surveyors covering housing quality, living conditions, respondent behaviour, and notable on-site observations.</p></div>
+  <div class="g3">
+    <div class="kpi kpi-blue"><div class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div><div class="kpi-value" id="sv-n">—</div><div class="kpi-label">Records with observations (col 134)</div></div>
+    <div class="kpi kpi-amber"><div class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg></div><div class="kpi-value" id="sv-ph">—</div><div class="kpi-label">Respondents consented to photo</div></div>
+    <div class="kpi kpi-violet"><div class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div class="kpi-value" id="sv-count">—</div><div class="kpi-label">Unique surveyor districts</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>All Surveyor Field Observation Categories</div>
+    <div class="chart-wrap h380"><canvas id="c-svy-obs"></canvas></div>
+    <div class="insight"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Surveyor observations (col 134) are filled for 70.9% of records — providing independent triangulation of beneficiary-reported socio-economic conditions.</div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/></svg>Photo Consent by Respondents</div><div class="chart-wrap h190"><canvas id="c-photo-consent"></canvas></div></div>
+    <div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/></svg>Surveyor Coverage by District</div><div class="chart-wrap h190"><canvas id="c-svy-by-dist"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/></svg>Observation Categories — Detailed Frequency</div>
+    <div class="tbl-wrap"><table><thead><tr><th>Observation</th><th>Count</th><th>% of Filled Records</th></tr></thead><tbody id="svy-table"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ══════════ DEBUG ══════════ -->
+<div id="debug" class="sec">
+  <div class="ph"><div class="ph-chip">Data Quality</div><h2>Data Audit Terminal</h2><p>Live column fill rates, status flags, and top value distributions from your Google Sheet.</p></div>
+  <div class="debug-terminal" id="debug-output"><div class="dh">Awaiting data load...</div></div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/></svg>Column Fill Rate Audit</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Column Name</th><th>Index</th><th>Filled</th><th>Total</th><th>Fill %</th><th>Status</th></tr></thead><tbody id="debug-col-table"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Top Field Values</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Field</th><th>Top 3 Values (count)</th><th>n</th></tr></thead><tbody id="debug-val-table"></tbody></table></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+// ════════════════════════════════════════════════
+// CONFIG
+// ════════════════════════════════════════════════
+const API_BASE = 'https://script.google.com/macros/s/AKfycbxrnQb82Keb6trrcVX33BNsq-6UjV2Js-yXQ2V-Yqp4DHfG4d_cwKF7xY9trj0YJzqR/exec';
+
+// Register ChartDataLabels plugin globally
+Chart.register(ChartDataLabels);
+
+// ════════════════════════════════════════════════
+// PROFESSIONAL COLOUR PALETTE
+// ════════════════════════════════════════════════
+const COLORS = {
+  blue:   '#1a56db', green:  '#0c7a4a', amber:  '#c05621',
+  red:    '#c53030', violet: '#553c9a', teal:   '#2b7a8f',
+  indigo: '#3730a3', rose:   '#9f1239', cyan:   '#0e7490',
+  slate:  '#374151', lime:   '#3d7c0f', orange: '#9a3412',
+};
+const PAL = Object.values(COLORS);
+const alpha = (hex, a) => {
+  const r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+};
+
+// ════════════════════════════════════════════════
+// CHART HELPERS
+// ════════════════════════════════════════════════
+const REGISTRY = {};
+
+// Shared tooltip config
+const tooltip = {
+  backgroundColor: '#1a2332',
+  titleColor: '#f1f5f9',
+  bodyColor: '#94a3b8',
+  padding: 10,
+  cornerRadius: 6,
+  borderColor: '#2d3f55',
+  borderWidth: 1,
+  callbacks: {
+    label: ctx => {
+      const val = ctx.parsed.y ?? ctx.parsed.x ?? ctx.parsed;
+      const data = ctx.dataset && ctx.dataset.data;
+          const total = Array.isArray(data) ? data.reduce((a,b)=>a+(typeof b==='number'?b:0),0) : 0;
+      const pct = total > 0 ? ((typeof val === 'number' ? val : 0)/total*100).toFixed(1) : 0;
+      return `  ${ctx.label || ctx.dataset.label}: ${(typeof val==='number'?val:0).toLocaleString()} (${pct}%)`;
+    }
+  }
+};
+
+// Data label formatter
+// ── Safe formatter for pie/donut: shows percentage inside segment ──
+const dlFmtPie = (value, ctx) => {
+  try {
+    if (value === null || value === undefined || value === 0) return '';
+    const dataset = ctx && ctx.dataset;
+    if (!dataset || !Array.isArray(dataset.data)) return '';
+    const total = dataset.data.reduce((a,b) => a + (typeof b === 'number' ? b : 0), 0);
+    if (total === 0) return '';
+    const pct = (value / total * 100);
+    if (pct < 4) return '';          // skip tiny slices — too crowded
+    return pct.toFixed(1) + '%';
+  } catch(e) { return ''; }
+};
+
+// ── Safe formatter for bar/horizontal bar: shows count + % ──
+const dlFmtBar = (value, ctx) => {
+  try {
+    if (typeof value !== 'number' || value === 0) return '';
+    const dataset = ctx && ctx.dataset;
+    if (!dataset || !Array.isArray(dataset.data)) return '';
+    const total = dataset.data.reduce((a,b) => a + (typeof b === 'number' ? b : 0), 0);
+    if (total === 0) return '';
+    return value.toLocaleString() + '  (' + (value/total*100).toFixed(1) + '%)';
+  } catch(e) { return ''; }
+};
+
+function destroy(id) {
+  if (REGISTRY[id]) { try { REGISTRY[id].destroy(); } catch(e) {} delete REGISTRY[id]; }
+}
+
+function makeChart(id, type, data, opts) {
+  destroy(id);
+  const el = document.getElementById(id);
+  if (!el) return;
+  opts = opts || {};
+
+  const isDonut = type === 'doughnut' || type === 'pie';
+  const isHoriz = opts.indexAxis === 'y';
+
+  // Donut/pie: labels inside segments
+  const pieLabels = {
+    display: true,
+    color: '#ffffff',
+    font: { size: 10, family: 'DM Sans', weight: '700' },
+    anchor: 'center',
+    align: 'center',
+    formatter: dlFmtPie,
+    textShadowColor: 'rgba(0,0,0,0.4)',
+    textShadowBlur: 3,
+  };
+
+  // Horizontal bar: label at end of bar
+  const horizLabels = {
+    display: true,
+    color: '#1a2332',
+    font: { size: 9.5, family: 'DM Sans', weight: '600' },
+    anchor: 'end',
+    align: 'end',
+    clamp: true,
+    clip: false,
+    formatter: dlFmtBar,
+    padding: { left: 4 },
+  };
+
+  // Vertical bar: label above bar
+  const vertLabels = {
+    display: true,
+    color: '#374151',
+    font: { size: 9, family: 'DM Sans', weight: '600' },
+    anchor: 'end',
+    align: 'top',
+    clamp: true,
+    clip: false,
+    offset: 2,
+    formatter: (value, ctx) => {
+      try {
+        if (typeof value !== 'number' || value === 0) return '';
+        const dataset = ctx && ctx.dataset;
+        if (!dataset || !Array.isArray(dataset.data)) return '';
+        const total = dataset.data.reduce((a,b) => a+(typeof b==='number'?b:0), 0);
+        return total > 0 ? (value/total*100).toFixed(0) + '%' : '';
+      } catch(e) { return ''; }
+    },
+  };
+
+  const datalabels = isDonut ? pieLabels : (isHoriz ? horizLabels : vertLabels);
+
+  // Extra padding so labels don't clip outside canvas
+  const padding = isDonut
+    ? { top: 8, right: 8, bottom: 8, left: 8 }
+    : isHoriz
+      ? { top: 8, right: 90, bottom: 8, left: 8 }
+      : { top: 24, right: 16, bottom: 4, left: 8 };
+
+  const baseOpts = {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: { duration: 450, easing: 'easeInOutQuart' },
+    layout: { padding },
+    plugins: {
+      legend: {
+        display: isDonut,
+        position: 'bottom',
+        labels: {
+          font: { size: 10.5, family: 'DM Sans', weight: '500' },
+          color: '#4a5568',
+          boxWidth: 10,
+          boxHeight: 10,
+          padding: 10,
+          usePointStyle: true,
+        }
+      },
+      tooltip,
+      datalabels,
+    },
+    scales: isDonut ? {} : {
+      x: {
+        grid: { color: '#f0f2f5' },
+        border: { display: false },
+        ticks: { font: { size: 10, family: 'DM Sans' }, color: '#718096', maxRotation: 35 },
+      },
+      y: {
+        grid: { color: '#f0f2f5' },
+        border: { display: false },
+        ticks: { font: { size: 10, family: 'DM Sans' }, color: '#718096' },
+        beginAtZero: true,
+      }
+    },
+  };
+
+  // Merge caller opts (legend display override etc.) into plugins only
+  if (opts.plugins) {
+    Object.assign(baseOpts.plugins, opts.plugins);
+  }
+  // Copy non-plugin overrides (indexAxis etc.)
+  if (opts.indexAxis) baseOpts.indexAxis = opts.indexAxis;
+
+  try {
+    REGISTRY[id] = new Chart(el.getContext('2d'), { type, data, options: baseOpts });
+  } catch(e) {
+    console.error('Chart error [' + id + ']:', e);
+  }
+}
+
+// ── barChart: freq object → bar or horizontal bar ──────────────
+function barChart(id, freq, n, horiz) {
+  n = n || 15;
+  horiz = horiz || false;
+  const entries = Object.entries(freq || {}).slice(0, n);
+  if (!entries.length) return;
+  const labels = entries.map(([k]) => {
+    let s = k.replace('Incentives to ','').replace(' Marriage','');
+    return s.length > 40 ? s.slice(0,38) + '…' : s;
+  });
+  const values  = entries.map(([,v]) => v);
+  const colors  = entries.map((_,i) => alpha(PAL[i % PAL.length], 0.82));
+  const borders = entries.map((_,i) => PAL[i % PAL.length]);
+  makeChart(id, 'bar', {
+    labels,
+    datasets: [{ data: values, backgroundColor: colors, borderColor: borders, borderWidth: 1.5, borderRadius: 4, borderSkipped: false }]
+  }, horiz ? { indexAxis: 'y' } : {});
+}
+
+// ── donutChart: freq object → doughnut ──────────────────────────
+function donutChart(id, freq, n) {
+  n = n || 8;
+  const entries = Object.entries(freq || {}).slice(0, n);
+  if (!entries.length) return;
+  const labels = entries.map(([k]) => {
+    let s = k.replace('Incentives to ','').replace(' Marriage','');
+    return s.length > 36 ? s.slice(0,34)+'…' : s;
+  });
+  const values = entries.map(([,v]) => v);
+  const colors = entries.map((_,i) => PAL[i % PAL.length]);
+  makeChart(id, 'doughnut', {
+    labels,
+    datasets: [{ data: values, backgroundColor: colors, borderWidth: 2, borderColor: '#ffffff', hoverOffset: 5 }]
+  }, { plugins: { legend: { display: true } } });
+}
+
+// ── groupedBar: multiple datasets ───────────────────────────────
+function groupedBar(id, labels, datasets) {
+  if (!labels || !labels.length) return;
+  makeChart(id, 'bar', {
+    labels,
+    datasets: datasets.map((ds, i) => ({
+      label: ds.label,
+      data: ds.data,
+      backgroundColor: alpha(PAL[(i*2) % PAL.length], 0.8),
+      borderColor: PAL[(i*2) % PAL.length],
+      borderWidth: 1.5,
+      borderRadius: 3,
+      borderSkipped: false,
+    }))
+  }, {
+    plugins: {
+      legend: { display: true, position: 'top',
+        labels: { font:{ size:10.5, family:'DM Sans' }, color:'#4a5568', boxWidth:10, boxHeight:10, padding:10, usePointStyle:true }
+      }
+    }
+  });
+}
+
+// ════════════════════════════════════════════════
+// UTILITY
+// ════════════════════════════════════════════════
+const K   = o => Object.keys(o || {});
+const V   = o => Object.values(o || {});
+const SUM = o => V(o).reduce((a,b)=>a+b,0);
+const P   = (n,t) => t > 0 ? Math.round(n/t*100) : 0;
+const PS  = (n,t) => P(n,t) + '%';
+function yN(f, ...terms) {
+  return K(f).filter(k => terms.some(t => k.toLowerCase().includes(t.toLowerCase())))
+    .reduce((a,k) => a + f[k], 0);
+}
+function setText(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
+
+// ════════════════════════════════════════════════
+// RENDER: OVERVIEW
+// ════════════════════════════════════════════════
+function renderOverview(d) {
+  const m = d.meta;
+  setText('k-total', m.total.toLocaleString());
+  setText('k-imp',   m.pct_living_improved + '%');
+  setText('k-rec',   m.pct_recommend + '%');
+  setText('k-con',   m.pct_want_continue + '%');
+  setText('k-inc',   m.pct_want_increase + '%');
+  setText('k-ful',   m.pct_full_incentive + '%');
+  setText('k-6m',    m.pct_over6m + '%');
+  setText('k-dif',   m.pct_difficult + '%');
+  setText('k-dis',   m.districts_count);
+  const sf = d.social.feel_safer;
+  setText('k-safe',  PS(yN(sf,'yes'), SUM(sf)));
+  setText('upd-time', new Date(m.last_updated).toLocaleTimeString());
+
+  donutChart('c-scheme-type', d.regional.scheme_type);
+
+  // Success grouped bar
+  const disc = d.outcomes.success_disc, sec = d.outcomes.success_sec;
+  const allK = [...new Set([...K(disc), ...K(sec)])];
+  groupedBar('c-success-both', allK, [
+    { label: 'Reducing Discrimination', data: allK.map(k => disc[k]||0) },
+    { label: 'Providing Security',       data: allK.map(k => sec[k]||0) },
+  ]);
+
+  donutChart('c-disbursement', d.process.incentive_recv);
+  barChart('c-app-year', d.regional.application_year, 10, false);
+
+  const objs = [
+    { o:'Social & economic change',        v:`${m.pct_living_improved}% improved living standard`, s:m.pct_living_improved>=75?'green':'amber' },
+    { o:'Regional distribution',           v:`${m.districts_count} districts covered`,            s:m.districts_count>=15?'green':'amber' },
+    { o:'PVTG / backward group access',    v:'30% fill — outreach gap confirmed',                 s:'amber' },
+    { o:'Disbursement completeness',        v:`${m.pct_full_incentive}% received full incentive`,  s:m.pct_full_incentive>=70?'green':'red' },
+    { o:'Timeliness of payment',           v:`${m.pct_over6m}% waited more than 6 months`,        s:'red' },
+    { o:'Social acceptance',               v:`${PS(yN(d.social.family_react,'support'),SUM(d.social.family_react))} family supportive`, s:'green' },
+    { o:'Livelihood impact',               v:'Income bracket upshift confirmed',                  s:'green' },
+    { o:'Scheme continuation support',     v:`${m.pct_want_continue}% support continuation`,      s:m.pct_want_continue>=80?'green':'amber' },
+  ];
+  const tagMap = { green:'tag-green', amber:'tag-amber', red:'tag-red' };
+  const lblMap = { green:'Positive', amber:'Partial', red:'Gap' };
+  document.getElementById('obj-table').innerHTML = objs.map(o =>
+    `<tr><td style="font-weight:600">${o.o}</td><td style="color:var(--muted);font-size:11px">${o.v}</td><td><span class="tag ${tagMap[o.s]}">${lblMap[o.s]}</span></td></tr>`
+  ).join('');
+}
+
+// ════════════════════════════════════════════════
+// RENDER: REGIONAL
+// ════════════════════════════════════════════════
+function renderRegional(d) {
+  barChart('c-districts', Object.fromEntries(Object.entries(d.regional.districts).slice(0,15)), 15, true);
+  barChart('c-taluks',    Object.fromEntries(Object.entries(d.regional.taluks).slice(0,15)),    15, true);
+  donutChart('c-pvtg', d.regional.pvtg);
+  donutChart('c-scheme-reg', d.regional.scheme_type);
+  barChart('c-svy-dist', Object.fromEntries(Object.entries(d.regional.surveyor_district||{}).slice(0,10)), 10, true);
+}
+
+// ════════════════════════════════════════════════
+// RENDER: DEMOGRAPHIC
+// ════════════════════════════════════════════════
+function renderDemographic(d) {
+  const dem = d.demographic;
+  setText('d-jb',  PS(dem.joint_bank['Yes']||0, SUM(dem.joint_bank)));
+  setText('d-heb', PS(dem.husband_employed_before['Yes']||0, SUM(dem.husband_employed_before)));
+  setText('d-web', PS(dem.wife_employed_before['Yes']||0, SUM(dem.wife_employed_before)));
+  setText('d-own', PS(dem.residence['Own']||0, SUM(dem.residence)));
+
+  barChart('c-h-age',     dem.husband_ages, 6, false);
+  barChart('c-w-age',     dem.wife_ages, 6, false);
+  donutChart('c-residence', dem.residence);
+  donutChart('c-caste',     d.caste.husband_caste);
+  barChart('c-h-occ', Object.fromEntries(Object.entries(dem.husband_occ_after).slice(0,6)), 6, true);
+  barChart('c-w-occ', Object.fromEntries(Object.entries(dem.wife_occ_after).slice(0,6)), 6, true);
+
+  const hm = dem.husband_edu, wm = dem.wife_edu;
+  const eduMap = [
+    { label:'No School',    match:'No formal' },
+    { label:'< Class 5',    match:'Below 5' },
+    { label:'< Class 8',    match:'Below 8' },
+    { label:'Up to 12th',   match:'12th' },
+    { label:'Grad/Diploma', match:'Graduation' },
+    { label:'Post Grad+',   match:'Post Grad' },
+  ];
+  const mE = (map, term) => K(map).filter(k=>k.toLowerCase().includes(term.toLowerCase())).reduce((a,k)=>a+map[k],0);
+  groupedBar('c-education',
+    eduMap.map(e=>e.label),
+    [
+      { label:'Husband', data: eduMap.map(e=>mE(hm,e.match)) },
+      { label:'Wife',    data: eduMap.map(e=>mE(wm,e.match)) },
+    ]
+  );
+}
+
+// ════════════════════════════════════════════════
+// RENDER: ECONOMIC
+// ════════════════════════════════════════════════
+function renderEconomic(d) {
+  const ec = d.economic, ib = ec.income_before, ia = ec.income_after;
+  setText('e-b50', PS(yN(ib,'50,000','below'), SUM(ib)));
+  setText('e-imp',  d.meta.pct_living_improved + '%');
+  setText('e-hou',  PS(ec.fund_use['Housing']||0, SUM(ec.fund_use)));
+  setText('e-sk',   PS(ec.skill_training['Yes']||0, SUM(ec.skill_training)));
+  setText('e-aw',   PS(ec.aware_incentive['Yes']||0, SUM(ec.aware_incentive)));
+
+  donutChart('c-inc-before', ib);
+  donutChart('c-inc-after',  ia);
+  donutChart('c-std-living', ec.standard_living);
+
+  // Income compare — use clean short labels
+  const incSlots = [
+    { label: '< ₹50K',     match: 'Below' },
+    { label: '₹50K–1L',    match: '₹50,001' },
+    { label: '₹1L–2L',     match: '₹1,00,001' },
+    { label: '₹2L–3L',     match: '₹2,00,001' },
+    { label: '₹3L–5L',     match: '₹3,00,001' },
+  ];
+  const ms = (f, match) => K(f).filter(k=>k.includes(match)).reduce((a,k)=>a+f[k],0);
+  groupedBar('c-inc-compare',
+    incSlots.map(s=>s.label),
+    [
+      { label:'Before Scheme', data: incSlots.map(s=>ms(ib,s.match)) },
+      { label:'After Scheme',  data: incSlots.map(s=>ms(ia,s.match)) },
+    ]
+  );
+
+  // Fund use — clean up the Savings entry from bad comma split
+  const fu = Object.fromEntries(
+    Object.entries(ec.fund_use)
+      .filter(([k]) => !['Savings (e.g.','Fixed Deposit)','No','Not Received','NOT RECEIVED','not credited to bank'].includes(k))
+      .slice(0,7)
+  );
+  if (ec.fund_use['Savings (e.g.']) fu['Savings / FD'] = ec.fund_use['Savings (e.g.'];
+  barChart('c-fund-use', fu, 8, true);
+  barChart('c-amount', ec.amount_buckets, 6, false);
+  barChart('c-liv-scale', ec.living_std_scheme, 5, false);
+}
+
+// ════════════════════════════════════════════════
+// RENDER: SOCIAL
+// ════════════════════════════════════════════════
+function renderSocial(d) {
+  const s = d.social;
+  const fr = s.family_react, cr = s.community_react;
+  const sf = s.feel_safer,   ac = s.feel_accepted, ch = s.challenges;
+
+  setText('s-fam', PS(yN(fr,'support'), SUM(fr)));
+  setText('s-com', PS(yN(cr,'support'), SUM(cr)));
+  setText('s-saf', PS(yN(sf,'yes'),     SUM(sf)));
+  setText('s-acc', PS(ac['Yes']||0,     SUM(ac)));
+  setText('s-cha', PS(ch['Yes']||0,     SUM(ch)));
+
+  donutChart('c-fam-opp',    s.family_oppose);
+  barChart('c-fam-react',    s.family_react, 5, false);
+  barChart('c-com-react',    s.community_react, 5, false);
+  barChart('c-chal-types',   Object.fromEntries(Object.entries(s.challenge_types).filter(([k])=>!['No','Nill','No problem'].includes(k)).slice(0,7)), 7, true);
+  barChart('c-support',      Object.fromEntries(Object.entries(s.who_supported).slice(0,7)), 7, true);
+  barChart('c-soc-scale',    s.social_life_scale, 5, false);
+  barChart('c-basic-needs',  s.basic_needs_scale, 5, false);
+  barChart('c-attitude',     s.attitude_change, 5, false);
+  donutChart('c-influenced', s.influenced_others);
+  donutChart('c-backlash',   s.backlash);
+  donutChart('c-inlaws',     s.inlaw_comfort);
+  donutChart('c-security',   s.security_scheme_contribute);
+
+  const rows = [
+    { i:'Feel safer in community',               pos:yN(sf,'yes'),                        t:SUM(sf) },
+    { i:'Family supportive',                     pos:yN(fr,'support'),                    t:SUM(fr) },
+    { i:'Community supportive',                  pos:yN(cr,'support'),                    t:SUM(cr) },
+    { i:'Feel more accepted in society',         pos:ac['Yes']||0,                         t:SUM(ac) },
+    { i:'Comfortable with in-laws',              pos:s.inlaw_comfort['Yes']||0,            t:SUM(s.inlaw_comfort) },
+    { i:'No domestic violence reported',         pos:s.domestic_violence['No']||0,         t:SUM(s.domestic_violence) },
+    { i:'No post-marriage challenges',           pos:ch['No']||0,                          t:SUM(ch) },
+    { i:'No police complaint filed',             pos:s.police_complaint['No']||0,          t:SUM(s.police_complaint) },
+    { i:'Influenced others toward similar marriages', pos:s.influenced_others['Yes']||0,  t:SUM(s.influenced_others) },
+    { i:'Participated in awareness programs',    pos:s.awareness_programs['Yes']||0,       t:SUM(s.awareness_programs) },
+  ];
+  document.getElementById('soc-table').innerHTML = rows.map(r => {
+    const p = P(r.pos, r.t);
+    const c = p>=75?'tag-green':p>=50?'tag-amber':'tag-red';
+    return `<tr>
+      <td style="font-weight:500">${r.i}</td>
+      <td style="font-family:'JetBrains Mono',monospace">${r.pos.toLocaleString()}</td>
+      <td style="font-family:'JetBrains Mono',monospace">${r.t.toLocaleString()}</td>
+      <td style="font-family:'JetBrains Mono',monospace"><strong>${p}%</strong></td>
+      <td><span class="tag ${c}">${p>=75?'Strong':p>=50?'Moderate':'Weak'}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════
+// RENDER: LEGAL
+// ════════════════════════════════════════════════
+function renderLegal(d) {
+  const s = d.social, dv = s.domestic_violence, pc = s.police_complaint;
+  setText('l-dv',  PS(dv['Yes']||0, SUM(dv)));
+  setText('l-pc',  PS(pc['Yes']||0, SUM(pc)));
+  setText('l-rel', PS(s.relocated['Yes']||0, SUM(s.relocated)));
+  setText('l-bk',  PS(s.backlash['Yes']||0, SUM(s.backlash)));
+
+  donutChart('c-dv', dv);
+  donutChart('c-police', pc);
+  barChart('c-police-who',    s.police_complainant, 6, false);
+  barChart('c-police-reason', s.police_reason, 6, false);
+  barChart('c-harassment',    s.harassment_by, 6, false);
+  barChart('c-discrimination', Object.fromEntries(Object.entries(s.discrimination_type).slice(0,7)), 7, true);
+  donutChart('c-relocated',   s.relocated);
+  barChart('c-reloc-reason',  Object.fromEntries(Object.entries(s.relocation_reason).filter(([k])=>!['No','Nill'].includes(k)).slice(0,6)), 6, true);
+}
+
+// ════════════════════════════════════════════════
+// RENDER: PROCESS
+// ════════════════════════════════════════════════
+function renderProcess(d) {
+  const p = d.process, tr = p.time_receive, ea = p.ease_apply, ir = p.incentive_recv;
+  setText('p-6m',  PS(yN(tr,'more than 6','still not'), SUM(tr)));
+  setText('p-ful', PS(yN(ir,'entire'), SUM(ir)));
+  setText('p-dif', PS(yN(ea,'difficult'), SUM(ea)));
+  setText('p-hel', PS(yN(p.helped_online,'yes'), SUM(p.helped_online)));
+  setText('p-aw',  PS(p.aware_amount['Yes']||0, SUM(p.aware_amount)));
+
+  barChart('c-ease',         ea, 5, false);
+  barChart('c-official',     p.official_support, 5, false);
+  barChart('c-time',         tr, 6, false);
+  barChart('c-awareness',    Object.fromEntries(Object.entries(p.awareness_source).filter(([k])=>!['No','Working places','Painting','Van driver'].includes(k)).slice(0,8)), 8, true);
+  donutChart('c-online-help', p.helped_online);
+  barChart('c-ease-receive', p.ease_receiving, 5, false);
+  barChart('c-app-status',   p.application_status, 5, false);
+  barChart('c-pending',      p.pending_duration, 5, false);
+  barChart('c-info-quality', p.info_quality, 5, false);
+}
+
+// ════════════════════════════════════════════════
+// RENDER: OUTCOMES
+// ════════════════════════════════════════════════
+function renderOutcomes(d) {
+  const m = d.meta, o = d.outcomes;
+
+  donutChart('c-succ-disc', o.success_disc);
+  donutChart('c-succ-sec',  o.success_sec);
+
+  const benClean = Object.fromEntries(
+    Object.entries(o.benefits)
+      .filter(([k]) => !['land','house','business support)','Gained a specific asset (e.g.'].includes(k))
+      .map(([k,v]) => [k==='Gained a specific asset (e.g., land, hou'?'Gained specific asset (land/house/business)':k, v])
+      .slice(0,8)
+  );
+  barChart('c-benefits',     benClean, 8, true);
+  barChart('c-need-improve', Object.fromEntries(Object.entries(o.needs_improvement).filter(([k])=>k!=='No').slice(0,7)), 7, true);
+
+  donutChart('c-future-acc', o.future_acceptance);
+  donutChart('c-advocate',   o.advocate_intercaste);
+  donutChart('c-children',   o.encourage_children);
+  barChart('c-future-sup', Object.fromEntries(Object.entries(o.future_support).slice(0,7)), 7, true);
+
+  document.getElementById('lf-output-list').innerHTML = [
+    `Beneficiaries surveyed: <strong>${m.total.toLocaleString()}</strong>`,
+    `Districts reached: <strong>${m.districts_count}</strong>`,
+    `Full incentive received: <strong>${m.pct_full_incentive}%</strong>`,
+    `First instalment only: <strong>${m.pct_first_instalment}%</strong>`,
+  ].map(s=>`<li>${s}</li>`).join('');
+
+  // Strengths
+  document.getElementById('strengths').innerHTML = [
+    `${m.pct_want_continue}% of beneficiaries support scheme continuation`,
+    `${m.pct_living_improved}% report improved living standards post-scheme`,
+    'Income bracket upward shift confirmed across multiple income groups',
+    'Family acceptance improving — social norm shift in progress',
+    `${PS(yN(d.social.feel_safer,'yes'),SUM(d.social.feel_safer))} of beneficiaries feel safer in community`,
+  ].map(s=>`<div class="finding-item"><div class="finding-dot">+</div><span>${s}</span></div>`).join('');
+
+  // Gaps
+  document.getElementById('gaps').innerHTML = [
+    `${100-m.pct_full_incentive}% did not receive the full incentive amount`,
+    `${m.pct_over6m}% waited more than 6 months for their payment`,
+    `${PS(d.social.domestic_violence['Yes']||0,SUM(d.social.domestic_violence))} reported domestic violence — under-reporting suspected`,
+    `${PS(d.social.police_complaint['Yes']||0,SUM(d.social.police_complaint))} had police complaints filed against them`,
+    'PVTG and nomadic tribe access critically insufficient (30% fill)',
+  ].map(s=>`<div class="finding-item"><div class="finding-dot">!</div><span>${s}</span></div>`).join('');
+
+  const dvPct = P(d.social.domestic_violence['Yes']||0, SUM(d.social.domestic_violence));
+  const recs = [
+    { i:'Incentive Amount',       e:`${m.pct_want_increase}% demand increase`,                    r:'Revise ceiling; inflation-index benefit',           p:'red' },
+    { i:'Disbursement Speed',     e:`${m.pct_over6m}% waited >6 months`,                          r:'Mandatory installment timelines; automated tracking', p:'red' },
+    { i:'Full Disbursement',      e:`${100-m.pct_full_incentive}% did not receive full amount`,    r:'Follow-up triggers for 2nd installment release',    p:'red' },
+    { i:'Domestic Violence',      e:`${dvPct}% reported DV; 14.5% "prefer not to say"`,           r:'Mandatory safety follow-up checks; helpline',        p:'red' },
+    { i:'PVTG Outreach',          e:'30% PVTG fill — tribal sub-groups underrepresented',          r:'Dedicated PVTG/nomadic field officers',              p:'amber' },
+    { i:'Application Difficulty', e:`${m.pct_difficult}% found process difficult`,                r:'Single-window digital form; facilitation centres',   p:'amber' },
+    { i:'Official Support',       e:'Most rated officials only "slightly supportive"',             r:'Sensitisation training; grievance redressal',         p:'amber' },
+    { i:'Police Complaints',      e:`${P(d.social.police_complaint['Yes']||0,SUM(d.social.police_complaint))}% had complaints — mainly family opposition`, r:'Legal protection cell; rapid legal response',  p:'amber' },
+    { i:'Post-marriage Support',  e:`${P(d.social.challenges['Yes']||0,SUM(d.social.challenges))}% faced challenges post-marriage`, r:'Legal aid helpline; community counselling', p:'blue' },
+  ];
+  const tagMap = { red:'tag-red', amber:'tag-amber', blue:'tag-blue' };
+  const lblMap = { red:'High', amber:'Medium', blue:'Low' };
+  document.getElementById('rec-table').innerHTML = recs.map(r =>
+    `<tr>
+      <td style="font-weight:600">${r.i}</td>
+      <td style="font-size:10px;color:var(--muted)">${r.e}</td>
+      <td style="font-size:10px">${r.r}</td>
+      <td><span class="tag ${tagMap[r.p]}">${lblMap[r.p]}</span></td>
+    </tr>`
+  ).join('');
+}
+
+// ════════════════════════════════════════════════
+// RENDER: DEVADASI
+// ════════════════════════════════════════════════
+function renderDevadasi(d) {
+  const dv = d.devadasi;
+  barChart('c-dev-age',      dv.child_age, 6, false);
+  donutChart('c-dev-dignity', dv.dignity_improved);
+  barChart('c-dev-diff',      dv.treated_differently, 5, false);
+  donutChart('c-dev-disc',    dv.background_disclosed);
+  barChart('c-dev-fam-acc',   dv.partner_family_accept, 5, false);
+  donutChart('c-dev-stigma',  dv.stigma_post_marriage);
+}
+
+// ════════════════════════════════════════════════
+// RENDER: WIDOW
+// ════════════════════════════════════════════════
+function renderWidow(d) {
+  const w = d.widow;
+  barChart('c-wid-age',        w.age_at_remarriage, 5, false);
+  barChart('c-wid-hus-status', w.husband_status, 5, false);
+  barChart('c-wid-fam-acc',    w.family_acceptability, 5, false);
+  donutChart('c-wid-stigma',   w.stigma_post);
+  donutChart('c-wid-prop-b',   w.property_before);
+  donutChart('c-wid-prop-a',   w.property_after);
+}
+
+// ════════════════════════════════════════════════
+// RENDER: SURVEYOR
+// ════════════════════════════════════════════════
+function renderSurveyor(d) {
+  const sv = d.surveyor;
+  const obsN = SUM(sv.observation);
+  setText('sv-n',     obsN.toLocaleString());
+  setText('sv-ph',    PS(d.demographic.respondent_photo_consent['Yes']||0, SUM(d.demographic.respondent_photo_consent)));
+  setText('sv-count', K(sv.by_district||{}).length);
+
+  const obsClean = Object.fromEntries(
+    Object.entries(sv.observation)
+      .filter(([k]) => k !== 'No' && k !== '')
+      .sort(([,a],[,b])=>b-a)
+      .slice(0,12)
+  );
+  barChart('c-svy-obs', obsClean, 12, true);
+  donutChart('c-photo-consent', d.demographic.respondent_photo_consent);
+  barChart('c-svy-by-dist', Object.fromEntries(Object.entries(sv.by_district||{}).slice(0,10)), 10, true);
+
+  document.getElementById('svy-table').innerHTML = Object.entries(sv.observation)
+    .sort(([,a],[,b])=>b-a).slice(0,15)
+    .map(([k,v]) => `<tr>
+      <td>${k}</td>
+      <td style="font-family:'JetBrains Mono',monospace"><strong>${v.toLocaleString()}</strong></td>
+      <td style="font-family:'JetBrains Mono',monospace">${obsN>0?P(v,obsN)+'%':'—'}</td>
+    </tr>`).join('');
+}
+
+// ════════════════════════════════════════════════
+// RENDER: DEBUG
+// ════════════════════════════════════════════════
+function renderDebug(d) {
+  const dbg = d.debug || {}, m = d.meta;
+  let h = `<div class="dh">== IMPACT DATA DEBUG == ${new Date().toISOString()}</div>`;
+  h += `<div class="dbrow ok">total_rows: ${m.total.toLocaleString()} | districts: ${m.districts_count} | updated: ${m.last_updated}</div>`;
+  h += `<div class="dbrow" style="color:#58a6ff;margin-top:5px">-- Column Fill Audit --</div>`;
+  (dbg.col_audit||[]).forEach(c => {
+    const cl = c.status==='EMPTY'?'err':c.status==='SPARSE'?'warn':'ok';
+    h += `<div class="dbrow ${cl}">${c.status.padEnd(6)} col${String(c.idx).padStart(3)} ${c.name.padEnd(30)} ${c.filled}/${c.total} (${c.pct}%)</div>`;
+  });
+  document.getElementById('debug-output').innerHTML = h;
+
+  document.getElementById('debug-col-table').innerHTML = (dbg.col_audit||[]).map(c => {
+    const cl = c.status==='EMPTY'?'tag-red':c.status==='SPARSE'?'tag-amber':'tag-green';
+    return `<tr>
+      <td style="font-weight:500">${c.name}</td>
+      <td style="font-family:'JetBrains Mono',monospace">${c.idx}</td>
+      <td style="font-family:'JetBrains Mono',monospace">${c.filled.toLocaleString()}</td>
+      <td style="font-family:'JetBrains Mono',monospace">${c.total.toLocaleString()}</td>
+      <td style="font-family:'JetBrains Mono',monospace"><strong>${c.pct}%</strong></td>
+      <td><span class="tag ${cl}">${c.status}</span></td>
+    </tr>`;
+  }).join('');
+
+  const valRows = [
+    {f:'scheme_type',    v:d.regional.scheme_type},
+    {f:'income_before',  v:d.economic.income_before},
+    {f:'income_after',   v:d.economic.income_after},
+    {f:'fund_use',       v:d.economic.fund_use},
+    {f:'standard_living',v:d.economic.standard_living},
+    {f:'family_react',   v:d.social.family_react},
+    {f:'community_react',v:d.social.community_react},
+    {f:'challenge_types',v:d.social.challenge_types},
+    {f:'ease_apply',     v:d.process.ease_apply},
+    {f:'time_receive',   v:d.process.time_receive},
+    {f:'incentive_recv', v:d.process.incentive_recv},
+    {f:'success_disc',   v:d.outcomes.success_disc},
+    {f:'benefits',       v:d.outcomes.benefits},
+    {f:'svy_observation',v:d.surveyor.observation},
+    {f:'devadasi_dignity',v:d.devadasi.dignity_improved},
+  ];
+  document.getElementById('debug-val-table').innerHTML = valRows.map(r => {
+    const n = SUM(r.v);
+    const top = K(r.v).slice(0,3).map(k=>`${k.slice(0,32)} (${r.v[k]})`).join('<br>');
+    const c = n===0?'tag-red':n<100?'tag-amber':'tag-green';
+    return `<tr>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:10px">${r.f}</td>
+      <td style="font-size:10px;color:var(--muted)">${top||'(empty)'}</td>
+      <td><span class="tag ${c}">n=${n.toLocaleString()}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════
+// DATA LOADER
+// ════════════════════════════════════════════════
+async function loadData() {
+  // Reset loader safely
+  try {
+    const ldr = document.getElementById('loader');
+    ldr.innerHTML = '<div class="spinner"></div><p id="loader-msg">Connecting to Google Sheets...</p>';
+    ldr.classList.remove('hidden');
+  } catch(e) {}
+
+  const showError = (title, body) => {
+    try {
+      document.getElementById('loader').innerHTML =
+        `<div class="error-panel"><strong>${title}</strong><br><br>${body}</div>`;
+    } catch(e) { console.error(title, body); }
+  };
+
+  try {
+    const url = API_BASE.split('?')[0] + '?action=impact';
+
+    try {
+      const msgEl = document.getElementById('loader-msg');
+      if (msgEl) msgEl.textContent = 'Fetching: ' + url.slice(0, 60) + '...';
+    } catch(e) {}
+
+    let res;
+    try {
+      res = await fetch(url, { cache: 'no-cache', redirect: 'follow' });
+    } catch(fetchErr) {
+      showError('Network Error',
+        'Could not reach the Apps Script Web App.<br><br>' +
+        '<strong>Possible causes:</strong><br>' +
+        '• Web App URL is wrong or not deployed yet<br>' +
+        '• Deployment access is not set to "Anyone"<br>' +
+        '• Network/CORS issue in this browser<br><br>' +
+        '<code>' + String(fetchErr.message).replace(/</g,'&lt;') + '</code>'
+      );
+      return;
+    }
+
+    const text = await res.text();
+
+    // Try to parse JSON
+    let raw = null;
+    try {
+      raw = JSON.parse(text);
+    } catch(parseErr) {
+      showError('Invalid JSON Response',
+        'The API returned non-JSON content. Check your deployment.<br><br>' +
+        '<code>' + String(text).slice(0, 300).replace(/</g,'&lt;') + '</code>'
+      );
+      return;
+    }
+
+    // Unwrap { status:"ok", data:{...} } from your existing doGet
+    let d = null;
+    if (raw && typeof raw === 'object') {
+      if (raw.status === 'ok' && raw.data && typeof raw.data === 'object') {
+        d = raw.data;           // wrapped by existing doGet
+      } else if (raw.meta) {
+        d = raw;                // direct impact response
+      } else if (raw.error) {
+        showError('API Error', String(raw.error).replace(/</g,'&lt;') +
+          '<br><br><small>Run <code>MIS_testImpactData()</code> in Apps Script Logs tab to debug.</small>');
+        return;
+      } else if (raw.total_responses !== undefined) {
+        // Still returning getSummary() — action=impact not deployed
+        showError('Wrong Action — Returning Summary Data',
+          'The API is still returning <strong>getSummary()</strong> instead of impact analytics.<br><br>' +
+          '<strong>Fix in 3 steps:</strong><br>' +
+          '1. In Code.gs <code>doGet()</code>, add before the final <code>else</code>:<br>' +
+          '<code style="display:block;margin:6px 0;padding:8px;background:#fff;border:1px solid #f1b0b0;border-radius:4px">' +
+          'else if (action === &quot;impact&quot;) result = MIS_getImpactData();</code>' +
+          '2. Click <strong>Deploy → Manage Deployments → Edit (pencil) → Version: New Version → Deploy</strong><br>' +
+          '3. Refresh this page<br><br>' +
+          '<small>URL called: ' + url + '</small>'
+        );
+        return;
+      } else {
+        showError('Unexpected Response',
+          'API responded but with unknown structure.<br><br>' +
+          '<code>' + JSON.stringify(raw).slice(0, 300).replace(/</g,'&lt;') + '</code>'
+        );
+        return;
+      }
+    } else {
+      showError('Empty Response', 'API returned empty or null response. Check deployment.');
+      return;
+    }
+
+    // Validate d has expected structure
+    if (!d || !d.meta || !d.regional || !d.economic || !d.social) {
+      showError('Incomplete Data Structure',
+        'Impact data is missing expected fields. Run <code>MIS_testImpactData()</code> in Apps Script to verify output.<br><br>' +
+        '<code>Keys received: ' + Object.keys(d || {}).join(', ') + '</code>'
+      );
+      return;
+    }
+
+    // Render all sections — wrap each in try/catch so one bad section doesn't crash all
+    const renders = [
+      ['Overview',    () => renderOverview(d)],
+      ['Regional',    () => renderRegional(d)],
+      ['Demographic', () => renderDemographic(d)],
+      ['Economic',    () => renderEconomic(d)],
+      ['Social',      () => renderSocial(d)],
+      ['Legal',       () => renderLegal(d)],
+      ['Process',     () => renderProcess(d)],
+      ['Outcomes',    () => renderOutcomes(d)],
+      ['Devadasi',    () => renderDevadasi(d)],
+      ['Widow',       () => renderWidow(d)],
+      ['Surveyor',    () => renderSurveyor(d)],
+      ['Debug',       () => renderDebug(d)],
+    ];
+
+    for (const [name, fn] of renders) {
+      try { fn(); }
+      catch(renderErr) { console.error('Render error in ' + name + ':', renderErr); }
+    }
+
+    try { document.getElementById('loader').classList.add('hidden'); } catch(e) {}
+
+  } catch(err) {
+    // Top-level catch — this should almost never fire now
+    showError('Unexpected Error',
+      String(err && err.message ? err.message : err).replace(/</g,'&lt;') +
+      '<br><br><small>Open browser DevTools Console (F12) for full stack trace.</small>'
+    );
+  }
+}
+
+// ════════════════════════════════════════════════
+// TAB NAVIGATION
+// ════════════════════════════════════════════════
+function showTab(id, btn) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+loadData();
+setInterval(loadData, 5 * 60 * 1000);
+</script>
+</body>
+</html>
